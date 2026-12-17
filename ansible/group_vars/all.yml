@@ -1,0 +1,11 @@
+---
+server_packages:
+  - nginx
+  - curl
+  - git
+
+web_root: /var/www/html
+web_service: nginx
+
+project_name: weber-devops
+project_description: Учебный стенд Terraform + Ansible + GitLab CI/CD

@@ -1,0 +1,49 @@
+---
+- name: Настройка учебного DevOps-стенда
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Обновить кэш пакетов
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Установить необходимые пакеты
+      ansible.builtin.apt:
+        name: "{{ server_packages }}"
+        state: present
+
+    - name: Создать директорию веб-сервера
+      ansible.builtin.file:
+        path: "{{ web_root }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: Разместить главную страницу
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ web_root }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: "0644"
+      notify: Перезапустить Nginx
+
+    - name: Проверить конфигурацию Nginx
+      ansible.builtin.command:
+        cmd: nginx -t
+      changed_when: false
+
+    - name: Включить и запустить Nginx
+      ansible.builtin.service:
+        name: "{{ web_service }}"
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Перезапустить Nginx
+      ansible.builtin.service:
+        name: "{{ web_service }}"
+        state: restarted  
